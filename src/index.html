@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Monitor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>Network Monitor</h1>
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">Stopped</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="startBtn" class="btn btn-primary">Start Monitoring</button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>Stop Monitoring</button>
+                <button id="clearBtn" class="btn btn-secondary">Clear</button>
+                <button id="exportBtn" class="btn btn-secondary">Export</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar - Application Filter -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Applications</h2>
+                    <input type="text" id="searchApps" class="search-input" placeholder="Search apps...">
+                </div>
+                <div class="sidebar-content">
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="showAllApps" checked>
+                        <span>All Applications</span>
+                    </label>
+                    <div id="appsList" class="apps-list">
+                        <!-- Applications will be populated here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Network Call List -->
+            <main class="network-list">
+                <div class="list-header">
+                    <h2>Network Calls</h2>
+                    <div class="filters">
+                        <select id="protocolFilter" class="filter-select">
+                            <option value="all">All Protocols</option>
+                            <option value="tcp">TCP</option>
+                            <option value="udp">UDP</option>
+                            <option value="icmp">ICMP</option>
+                        </select>
+                        <select id="directionFilter" class="filter-select">
+                            <option value="all">All Directions</option>
+                            <option value="incoming">Incoming</option>
+                            <option value="outgoing">Outgoing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="list-content">
+                    <table class="packets-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Application</th>
+                                <th>Protocol</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Size</th>
+                                <th>Direction</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packetsTableBody">
+                            <!-- Packets will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <span class="status-label">Total Packets:</span>
+                <span id="totalPackets">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Total Bytes:</span>
+                <span id="totalBytes">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Active Connections:</span>
+                <span id="activeConnections">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Unique Processes:</span>
+                <span id="uniqueProcesses">0</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Packet Details</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>General Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">ID:</span>
+                            <span id="detailId"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Timestamp:</span>
+                            <span id="detailTimestamp"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Protocol:</span>
+                            <span id="detailProtocol"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Direction:</span>
+                            <span id="detailDirection"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Size:</span>
+                            <span id="detailSize"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Connection Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Source IP:</span>
+                            <span id="detailSourceIp"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Source Port:</span>
+                            <span id="detailSourcePort"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Destination IP:</span>
+                            <span id="detailDestIp"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Destination Port:</span>
+                            <span id="detailDestPort"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Process Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">PID:</span>
+                            <span id="detailPid"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Name:</span>
+                            <span id="detailProcessName"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Path:</span>
+                            <span id="detailProcessPath"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section" id="headersSection">
+                    <h3>Headers</h3>
+                    <div id="detailHeaders" class="headers-list"></div>
+                </div>
+
+                <div class="detail-section" id="payloadSection">
+                    <h3>Payload</h3>
+                    <div class="payload-toggle">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="showPayload" checked>
+                            <span>Show Payload</span>
+                        </label>
+                    </div>
+                    <div id="detailPayload" class="payload-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
